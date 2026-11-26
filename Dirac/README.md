@@ -39,7 +39,7 @@ which is strictly positive definite everywhere.
 Zero external dependencies required. Compatible with Python 3.9+.
 
 ```bash
-git clone https://gitlab.com/jk9576/PHYSICS.git
+git clone https://github.com/omakasekim/PHYSICS.git
 cd PHYSICS/Dirac
 ```
 

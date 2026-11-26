@@ -45,7 +45,7 @@ $$E_n = \left(n + \frac{1}{2}\right)\hbar\omega$$
 Zero third-party dependencies required. Built exclusively with Python 3.9+ standard libraries.
 
 ```bash
-git clone https://gitlab.com/jk9576/PHYSICS.git
+git clone https://github.com/omakasekim/PHYSICS.git
 cd PHYSICS/Schrodinger
 ```
 

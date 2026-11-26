@@ -13,7 +13,7 @@ This repository provides an interactive digital book and computational engine de
 ## Installation
 
 ```bash
-git clone https://gitlab.com/jk9576/PHYSICS.git
+git clone https://github.com/omakasekim/PHYSICS.git
 cd PHYSICS/Feynman
 pip install -e .
 ```

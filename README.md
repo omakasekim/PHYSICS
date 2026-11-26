@@ -1,5 +1,9 @@
 # PHYSICS: Unified Foundational Physics & Quantum Theory Suite
 
+[![CI](https://github.com/omakasekim/PHYSICS/actions/workflows/ci.yml/badge.svg)](https://github.com/omakasekim/PHYSICS/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Korean Docs](https://img.shields.io/badge/docs-%ED%95%9C%EA%B5%AD%EC%96%B4-brightgreen.svg)](./README.ko.md)
+
 A unified monorepo bringing together the monumental discoveries of physics giants—Newton, Maxwell, Boltzmann, Planck, Einstein, Schrodinger, Heisenberg, Dirac, and Feynman.
 
 Every sub-directory contains an interactive readable digital edition, rigorous formal mathematical/physical engines, vector visualizations, unit test suites, and publication-ready PDF exports.
@@ -23,13 +27,21 @@ Every sub-directory contains an interactive readable digital edition, rigorous f
 ### Cloning the Repository
 
 ```bash
-git clone https://gitlab.com/jk9576/PHYSICS.git
+git clone https://github.com/omakasekim/PHYSICS.git
 cd PHYSICS
 ```
 
 ### Running All Unit Test Suites
 
-Each physical engine and proof module can be tested directly:
+Run the unified verification harness (syntax check, all 9 physics suites with `-W error`, CLI calculation checks, and standalone HTML book exports):
+
+```bash
+python3 -W error scripts/verify_all.py
+# Or:
+make test
+```
+
+Each physical engine and proof module can also be tested individually:
 
 ```bash
 # Newton
