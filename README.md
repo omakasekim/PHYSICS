@@ -6,7 +6,7 @@
 
 A unified monorepo bringing together the monumental discoveries of physics giants—Newton, Maxwell, Boltzmann, Planck, Einstein, Schrodinger, Heisenberg, Dirac, and Feynman.
 
-Every sub-directory contains an interactive readable digital edition, rigorous formal mathematical/physical engines, vector visualizations, unit test suites, and publication-ready PDF exports.
+Every sub-directory contains a readable digital edition, the physics of the work as tested Python code, vector figures, unit tests, and HTML and PDF export.
 
 ## Repository Directory
 
@@ -16,11 +16,11 @@ Every sub-directory contains an interactive readable digital edition, rigorous f
 | **[`Maxwell/`](./Maxwell)** | Classical electrodynamics, displacement current, electromagnetic waves ($c = 1/\sqrt{\mu_0 \varepsilon_0}$) | `python3 -m Maxwell.maxwell.cli serve` | `tests/test_electrodynamics.py` |
 | **[`Boltzmann/`](./Boltzmann)** | Statistical mechanics, entropy ($S = k_B \ln \Omega$), Maxwell-Boltzmann velocity distribution | `python3 -m Boltzmann.boltzmann.cli serve` | `tests/test_statistical_mechanics.py` |
 | **[`Planck/`](./Planck)** | Quantum of action, blackbody spectral radiance, Ultraviolet Catastrophe resolution ($E = nh\nu$) | `python3 -m Planck.planck.cli serve` | `tests/test_blackbody.py` |
-| **[`Einstein/`](./Einstein)** | Special and General Relativity, Lorentz invariance, mass-energy equivalence ($E = mc^2$), spacetime geodesics | `python3 -m Einstein.einstein.cli serve` | `tests/test_relativity.py` |
-| **[`Schrodinger/`](./Schrodinger)** | Wave mechanics, time-dependent and time-independent wave equations, bound state quantization | `python3 -m Schrodinger.schrodinger.cli serve` | `tests/test_wave_mechanics.py` |
+| **[`Einstein/`](./Einstein)** | Special and General Relativity, Lorentz invariance, mass-energy equivalence ($E = mc^2$), perihelion precession, light deflection | `python3 -m Einstein.einstein.cli serve` | `tests/test_relativity.py` |
+| **[`Schrodinger/`](./Schrodinger)** | Wave mechanics, particle in a box, harmonic oscillator, bound state quantization | `python3 -m Schrodinger.schrodinger.cli serve` | `tests/test_wave_mechanics.py` |
 | **[`Heisenberg/`](./Heisenberg)** | Matrix mechanics, non-commutative operator algebra, canonical commutation $[X, P] = i\hbar$, uncertainty principle | `python3 -m Heisenberg.heisenberg.cli serve` | `tests/test_matrix_mechanics.py` |
 | **[`Dirac/`](./Dirac)** | Relativistic quantum mechanics, Dirac equation, Clifford algebra Gamma matrices, antimatter prediction | `python3 -m Dirac.dirac.cli serve` | `tests/test_relativistic_qm.py` |
-| **[`Feynman/`](./Feynman)** | Space-time path integrals, sum over histories ($K = \int \mathcal{D}[x] e^{iS/\hbar}$), principle of least action | `python3 -m Feynman.feynman.cli serve` | `tests/test_path_integral.py` |
+| **[`Feynman/`](./Feynman)** | Action of discretized paths, principle of least action, free particle propagator ($K = \int \mathcal{D}[x] e^{iS/\hbar}$ in closed form) | `python3 -m Feynman.feynman.cli serve` | `tests/test_path_integral.py` |
 
 ## Quick Start & Verification
 
@@ -74,7 +74,7 @@ cd Feynman && python3 -W error -m unittest discover tests && cd ..
 
 ### Launching Interactive Books Locally
 
-Each interactive digital edition features embedded KaTeX rendering, responsive vector graphics, and live parameter sliders:
+Each digital edition has responsive vector graphics and formulas rendered by KaTeX, which the browser loads from the jsDelivr CDN. The Newton, Boltzmann, Planck, Dirac, and Feynman editions also have live controls:
 
 ```bash
 # Newton's Principia
@@ -106,6 +106,8 @@ python3 -m Feynman.feynman.cli serve --port 8088
 ```
 
 ### Exporting Standalone Books (HTML & PDF)
+
+PDF export uses an installed Chrome or Chromium. Without one, the book is written as HTML, which any browser can print to PDF.
 
 ```bash
 # Export Maxwell Electrodynamics to publication PDF
