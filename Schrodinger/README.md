@@ -63,10 +63,10 @@ Launch the local interactive reader:
 ```bash
 python3 -m schrodinger.cli serve --port 8080
 ```
-Open `http://localhost:8080` in any web browser to view the interactive stationary wavefunctions and harmonic oscillator distributions.
+Open `http://localhost:8080` in any web browser to read the book with its figures of the stationary states, drawn to scale.
 
 ### Publication-Grade Document & PDF Export
-Export directly to PDF (via headless Chrome) or standalone HTML:
+Export directly to PDF (via headless Chrome or Chromium; HTML if neither is installed) or standalone HTML:
 ```bash
 # Export PDF
 python3 -m schrodinger.cli export --out schrodinger_wave_mechanics.pdf

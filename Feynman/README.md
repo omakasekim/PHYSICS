@@ -1,14 +1,14 @@
 # Richard Feynman: The Path Integral Formulation of Quantum Mechanics
 
-An interactive readable edition and numerical proof engine for Richard Feynman's 1948 space-time path integral formulation of non-relativistic quantum mechanics.
+An interactive readable edition and numerical engine for Richard Feynman's 1948 space-time path integral formulation of non-relativistic quantum mechanics.
 
 ## Overview
 
 This repository provides an interactive digital book and computational engine demonstrating:
-1. **The Quantum Propagator**: Discretization and evaluation of transition amplitudes $K(b, a) = \int \mathcal{D}[x(t)] \exp(i S[x]/\hbar)$.
+1. **Action and Phase**: The action $S[x]$ of any discretized path in any potential, and the phase factor $\exp(i S[x]/\hbar)$ it contributes to $K(b, a) = \int \mathcal{D}[x(t)] \exp(i S[x]/\hbar)$.
 2. **Principle of Least Action as Stationary Phase Limit**: How macroscopic classical trajectories ($\delta S = 0$) arise naturally from destructive interference of non-stationary quantum histories.
-3. **Exact Free Particle Propagator**: Analytical closed-form evaluations matching path integral limits.
-4. **Interactive Spacetime Exploration**: Dynamic parameter adjustment of variational path fluctuations and phase phasor sums.
+3. **Free Particle Propagator**: The closed form of the path integral for a free particle, checked against the Schrödinger equation.
+4. **Interactive Spacetime Exploration**: Live adjustment of the deviation from the classical path, with its action and phase.
 
 ## Installation
 
@@ -36,7 +36,7 @@ Open `http://localhost:8080` in your web browser.
 # Export standalone HTML
 python3 -m feynman.cli export --out Feynman_Path_Integrals.html
 
-# Export publication-quality PDF via headless Chrome
+# Export PDF via headless Chrome or Chromium (HTML if neither is installed)
 python3 -m feynman.cli export --out Feynman_Path_Integrals.pdf
 ```
 

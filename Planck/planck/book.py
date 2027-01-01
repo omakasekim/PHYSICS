@@ -180,13 +180,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="control-group">
                     <label for="temp-slider">Cavity Temperature $T$ (Kelvin):</label>
                     <input type="range" id="temp-slider" min="1000" max="8000" step="50" value="5778" oninput="updateTemp()">
-                    <input type="number" id="temp-num" min="1000" max="8000" step="50" value="5778" oninput="syncTemp(this.value)">
+                    <input type="number" id="temp-num" min="1000" max="8000" step="50" value="5778" oninput="syncTemp(this)" onchange="this.value = limited(this); syncTemp(this)">
                 </div>
                 <div class="result-panel" id="planck-output">
                     Wien Peak Wavelength $\lambda_{\max}$: 501.5 nm (Visible Green)<br>
-                    Peak Spectral Radiance $B_{\lambda,\max}$: 2.632e+13 W/(m³·sr)<br>
-                    Rayleigh-Jeans at Peak: 3.864e+13 W/(m³·sr) (Classical overprediction)<br>
-                    Stefan-Boltzmann Total Exitance $j^*$: 6.316e+07 W/m²
+                    Peak Spectral Radiance $B_{\lambda,\max}$: 2.638e+13 W/(m³·sr)<br>
+                    Rayleigh-Jeans at Peak: 7.561e+14 W/(m³·sr) (Classical overprediction)<br>
+                    Stefan-Boltzmann Total Exitance $j^*$: 6.320e+7 W/m²
                 </div>
             </div>
         </section>
@@ -204,14 +204,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const B = 2.897771955e-3;
         const SIGMA = 5.670374e-8;
 
+        // Value of a number field, kept within its limits
+        function limited(input) {
+            const value = parseFloat(input.value);
+            if (isNaN(value)) return parseFloat(input.defaultValue);
+            return Math.min(parseFloat(input.max), Math.max(parseFloat(input.min), value));
+        }
+        // Shows a result and typesets its formulas, once KaTeX has loaded
+        function show(id, text) {
+            const output = document.getElementById(id);
+            output.innerHTML = text;
+            if (window.renderMathInElement) {
+                window.renderMathInElement(output, { delimiters: [{ left: '$', right: '$', display: false }] });
+            }
+        }
+
         function updateTemp() {
             const T = parseFloat(document.getElementById('temp-slider').value);
             document.getElementById('temp-num').value = T;
             calc(T);
         }
-        function syncTemp(val) {
-            const T = parseFloat(val);
-            if (!isNaN(T)) {
+        function syncTemp(input) {
+            if (!isNaN(parseFloat(input.value))) {
+                const T = limited(input);
                 document.getElementById('temp-slider').value = T;
                 calc(T);
             }
@@ -227,7 +242,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             else if (lambdaMaxNm <= 495) colorDesc = " (Cyan)";
             else if (lambdaMaxNm <= 570) colorDesc = " (Visible Green)";
             else if (lambdaMaxNm <= 590) colorDesc = " (Yellow)";
-            else if (lambdaMaxNm <= 750) colorDesc = " (Red)";
+            else if (lambdaMaxNm <= 750) colorDesc = " (Orange/Red)";
             else colorDesc = " (Infrared)";
 
             // Radiance at peak
@@ -236,11 +251,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             const rjPeak = (2 * C * K_B * T) / Math.pow(lambdaMaxM, 4);
             const jStar = SIGMA * Math.pow(T, 4);
 
-            document.getElementById('planck-output').innerHTML = 
+            show('planck-output',
                 'Wien Peak Wavelength $\\lambda_{\\max}$: ' + lambdaMaxNm.toFixed(1) + ' nm' + colorDesc + '<br>' +
                 'Peak Spectral Radiance $B_{\\lambda,\\max}$: ' + planckPeak.toExponential(3) + ' W/(m³·sr)<br>' +
                 'Rayleigh-Jeans at Peak: ' + rjPeak.toExponential(3) + ' W/(m³·sr) (Classical overprediction)<br>' +
-                'Stefan-Boltzmann Total Exitance $j^*$: ' + jStar.toExponential(3) + ' W/m²';
+                'Stefan-Boltzmann Total Exitance $j^*$: ' + jStar.toExponential(3) + ' W/m²');
         }
     </script>
 </body>

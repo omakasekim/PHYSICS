@@ -21,13 +21,13 @@ class SchrodingerVisualizer:
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" width="100%" height="{self.height}">',
             '<rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>',
-            '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Infinite Square Well: Stationary Wavefunctions &psi;&#8345;(x)</text>',
-            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">Quantized energies E_n &prop; n&#178; with boundary conditions &psi;(0) = &psi;(L) = 0</text>',
+            '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Infinite Square Well: Stationary Wavefunctions ψ&#8345;(x)</text>',
+            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">Quantized energies E_n ∝ n&#178; with boundary conditions ψ(0) = ψ(L) = 0</text>',
             # Infinite potential barriers (shaded hatching)
             f'<rect x="20" y="70" width="{x_left - 20}" height="{y_bottom - 70}" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4,4"/>',
-            f'<text x="35" y="210" font-family="sans-serif" font-weight="bold" font-size="14" fill="#64748b">V = &infin;</text>',
+            f'<text x="35" y="210" font-family="sans-serif" font-weight="bold" font-size="14" fill="#64748b">V = ∞</text>',
             f'<rect x="{x_right}" y="70" width="{self.width - 20 - x_right}" height="{y_bottom - 70}" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4,4"/>',
-            f'<text x="{x_right + 25}" y="210" font-family="sans-serif" font-weight="bold" font-size="14" fill="#64748b">V = &infin;</text>',
+            f'<text x="{x_right + 25}" y="210" font-family="sans-serif" font-weight="bold" font-size="14" fill="#64748b">V = ∞</text>',
             # Well boundary lines
             f'<line x1="{x_left}" y1="70" x2="{x_left}" y2="{y_bottom}" stroke="#0f172a" stroke-width="3"/>',
             f'<line x1="{x_right}" y1="70" x2="{x_right}" y2="{y_bottom}" stroke="#0f172a" stroke-width="3"/>',
@@ -36,18 +36,19 @@ class SchrodingerVisualizer:
             f'<text x="{x_right - 5}" y="{y_bottom + 20}" font-family="serif" font-weight="bold" font-size="13">x = L</text>',
         ]
 
-        # Wavefunction levels: n=1, n=2, n=3
+        # Wavefunction levels: n=1, n=2, n=3, with heights in proportion to E_n = n^2 E_1
+        e1_height = 27.0
         levels = [
-            (1, y_bottom - 60, "#2563eb", 28.0),
-            (2, y_bottom - 150, "#16a34a", 28.0),
-            (3, y_bottom - 240, "#dc2626", 28.0),
+            (1, y_bottom - 1 * e1_height, "#2563eb", 22.0),
+            (2, y_bottom - 4 * e1_height, "#16a34a", 22.0),
+            (3, y_bottom - 9 * e1_height, "#dc2626", 22.0),
         ]
 
         steps = 50
         for n, base_y, color, amplitude in levels:
             # Baseline dashed line
             svg.append(f'<line x1="{x_left}" y1="{base_y}" x2="{x_right}" y2="{base_y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>')
-            svg.append(f'<text x="{x_left + 10}" y="{base_y - 8}" font-family="sans-serif" font-weight="bold" font-size="12" fill="{color}">n = {n} (E_{n} = {n*n} E&#8321;)</text>')
+            svg.append(f'<text x="{x_right + 10}" y="{base_y + 4}" font-family="sans-serif" font-weight="bold" font-size="12" fill="{color}">n = {n}: {n*n} E&#8321;</text>')
 
             pts = []
             for s in range(steps + 1):
@@ -66,50 +67,41 @@ class SchrodingerVisualizer:
         """Renders the parabolic potential V(x) = 1/2 m omega^2 x^2 with ground and first excited states."""
         cx = 325.0
         cy_base = 340.0
-        k_scale = 0.0035
+        # Drawn to scale in the natural units of the oscillator:
+        # length a = sqrt(hbar / (m omega)), energy hbar omega
+        length_px = 78.0
+        energy_px = 90.0
+        amplitude_px = 38.0
+
+        def curve(function, reach, color, base_y):
+            points = []
+            for step in range(121):
+                xi = reach * (step / 60.0 - 1.0)
+                points.append(f"{cx + xi * length_px:.1f},{base_y - function(xi):.1f}")
+            line = " ".join(points)
+            return f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="2.3"/>'
 
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" width="100%" height="{self.height}">',
             '<rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>',
             '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Quantum Harmonic Oscillator: Parabolic Potential &amp; States</text>',
-            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">V(x) = &frac12; m &omega;&#178; x&#178; with non-zero vacuum zero-point energy E&#8320; = &frac12; &#8463;&omega;</text>',
+            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">V(x) = ½ m ω&#178; x&#178; with non-zero vacuum zero-point energy E&#8320; = ½ &#8463;ω</text>',
         ]
 
-        # Parabola points
-        para_pts = []
-        for x_step in range(-190, 191, 5):
-            x = cx + x_step
-            v = cy_base - (k_scale * (x_step ** 2))
-            para_pts.append(f"{x:.1f},{v:.1f}")
+        # V(x) = 1/2 m omega^2 x^2 = 1/2 xi^2 in units of hbar omega, with xi = x / a
+        svg.append(curve(lambda xi: 0.5 * xi**2 * energy_px, 2.35, "#475569", cy_base))
 
-        svg.append(f'<polyline points="{" ".join(para_pts)}" fill="none" stroke="#475569" stroke-width="2.5"/>')
-
-        # Energy levels E_0 and E_1
-        # E0 = 60px above base
-        e0_y = cy_base - 55
-        svg.append(f'<line x1="{cx - 120}" y1="{e0_y}" x2="{cx + 120}" y2="{e0_y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>')
-        svg.append(f'<text x="{cx + 130}" y="{e0_y + 4}" font-family="sans-serif" font-weight="bold" font-size="12" fill="#2563eb">E&#8320; = &frac12; &#8463;&omega;</text>')
-
-        # Ground state Gaussian envelope
-        g_pts = []
-        for s in range(-100, 101, 4):
-            x = cx + s
-            gauss = math.exp(-0.5 * (s / 32.0)**2) * 35.0
-            g_pts.append(f"{x:.1f},{e0_y - gauss:.1f}")
-        svg.append(f'<polyline points="{" ".join(g_pts)}" fill="none" stroke="#2563eb" stroke-width="2.2"/>')
-
-        # E1 = 165px above base
-        e1_y = cy_base - 145
-        svg.append(f'<line x1="{cx - 160}" y1="{e1_y}" x2="{cx + 160}" y2="{e1_y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>')
-        svg.append(f'<text x="{cx + 170}" y="{e1_y + 4}" font-family="sans-serif" font-weight="bold" font-size="12" fill="#dc2626">E&#8321; = 3/2 &#8463;&omega;</text>')
-
-        # First excited state (odd parity)
-        e1_pts = []
-        for s in range(-130, 131, 4):
-            x = cx + s
-            val = (s / 30.0) * math.exp(-0.5 * (s / 35.0)**2) * 30.0
-            e1_pts.append(f"{x:.1f},{e1_y - val:.1f}")
-        svg.append(f'<polyline points="{" ".join(e1_pts)}" fill="none" stroke="#dc2626" stroke-width="2.2"/>')
+        # Ground state exp(-xi^2 / 2) and first excited state sqrt(2) xi exp(-xi^2 / 2),
+        # each on the line of its energy (n + 1/2) hbar omega
+        states = [
+            (0.5, "#2563eb", "E&#8320; = ½ &#8463;ω", lambda xi: math.exp(-0.5 * xi**2)),
+            (1.5, "#dc2626", "E&#8321; = 3/2 &#8463;ω", lambda xi: math.sqrt(2.0) * xi * math.exp(-0.5 * xi**2)),
+        ]
+        for energy, color, label, psi in states:
+            level_y = cy_base - energy * energy_px
+            svg.append(f'<line x1="{cx - 240}" y1="{level_y}" x2="{cx + 240}" y2="{level_y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3,3"/>')
+            svg.append(f'<text x="{cx + 248}" y="{level_y + 4}" font-family="sans-serif" font-weight="bold" font-size="12" fill="{color}">{label}</text>')
+            svg.append(curve(lambda xi: amplitude_px * psi(xi), 3.0, color, level_y))
 
         svg.append('</svg>')
         return "\n".join(svg)

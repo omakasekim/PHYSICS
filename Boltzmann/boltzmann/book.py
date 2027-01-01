@@ -128,7 +128,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <body>
     <header>
         <h1>Ludwig Boltzmann: Statistical Mechanics</h1>
-        <p class="subtitle">Entropy Equation S = k_B ln Ω, Maxwell-Boltzmann Distribution, and H-Theorem (1877)</p>
+        <p class="subtitle">Entropy Equation S = k_B ln Ω (1877) and the Maxwell-Boltzmann Distribution</p>
     </header>
 
     <main>
@@ -163,7 +163,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 $$v_p = \sqrt{\frac{2 k_B T}{m}} < \langle v \rangle = \sqrt{\frac{8 k_B T}{\pi m}} < v_{\text{rms}} = \sqrt{\frac{3 k_B T}{m}}$$
             </div>
             <p>
-                Each molecule carries an average translational kinetic energy of $\langle E_k \rangle = \frac{1}{2} m v_{\text{rms}}^2 = \frac{3}{2} k_B T$, perfectly proving the classical equipartition theorem of energy.
+                Each molecule carries an average translational kinetic energy of $\langle E_k \rangle = \frac{1}{2} m v_{\text{rms}}^2 = \frac{3}{2} k_B T$, in agreement with the classical equipartition theorem of energy.
             </p>
             <div class="figure-box">
                 __MAXWELL_SVG__
@@ -177,11 +177,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="control-group">
                     <label for="temp-slider">Temperature $T$ (Kelvin):</label>
                     <input type="range" id="temp-slider" min="50" max="1500" step="10" value="300" oninput="updateTemp()">
-                    <input type="number" id="temp-num" min="50" max="1500" step="10" value="300" oninput="syncTemp(this.value)">
+                    <input type="number" id="temp-num" min="50" max="1500" step="10" value="300" oninput="syncTemp(this)" onchange="this.value = limited(this); syncTemp(this)">
                 </div>
                 <div class="control-group">
                     <label for="gas-select">Molecular Species:</label>
-                    <select id="gas-select" onchange="updateTemp()">
+                    <select id="gas-select" onchange="syncTemp(document.getElementById('temp-num'))">
                         <option value="0.0280134">Nitrogen (N2, 28.0 g/mol)</option>
                         <option value="0.0040026">Helium (He, 4.00 g/mol)</option>
                         <option value="0.039948">Argon (Ar, 39.9 g/mol)</option>
@@ -207,14 +207,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const K_B = 1.380649e-23;
         const N_A = 6.02214076e23;
 
+        // Value of a number field, kept within its limits
+        function limited(input) {
+            const value = parseFloat(input.value);
+            if (isNaN(value)) return parseFloat(input.defaultValue);
+            return Math.min(parseFloat(input.max), Math.max(parseFloat(input.min), value));
+        }
+        // Shows a result and typesets its formulas, once KaTeX has loaded
+        function show(id, text) {
+            const output = document.getElementById(id);
+            output.innerHTML = text;
+            if (window.renderMathInElement) {
+                window.renderMathInElement(output, { delimiters: [{ left: '$', right: '$', display: false }] });
+            }
+        }
+
         function updateTemp() {
             const T = parseFloat(document.getElementById('temp-slider').value);
             document.getElementById('temp-num').value = T;
             calculate(T);
         }
-        function syncTemp(val) {
-            const T = parseFloat(val);
-            if (!isNaN(T)) {
+        function syncTemp(input) {
+            if (!isNaN(parseFloat(input.value))) {
+                const T = limited(input);
                 document.getElementById('temp-slider').value = T;
                 calculate(T);
             }
@@ -229,11 +244,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             const eKin = 1.5 * K_B * T;
             const eKinMev = (eKin / 1.602176634e-19) * 1000;
 
-            document.getElementById('boltzmann-output').innerHTML = 
+            show('boltzmann-output',
                 'Most Probable Speed $v_p$: ' + vp.toFixed(1) + ' m/s<br>' +
                 'Mean Speed $\\langle v \\rangle$: ' + vavg.toFixed(1) + ' m/s<br>' +
                 'Root-Mean-Square Speed $v_{\\text{rms}}$: ' + vrms.toFixed(1) + ' m/s<br>' +
-                'Mean Kinetic Energy $\\langle E_k \\rangle$: ' + eKin.toExponential(3) + ' J (' + eKinMev.toFixed(2) + ' meV)';
+                'Mean Kinetic Energy $\\langle E_k \\rangle$: ' + eKin.toExponential(3) + ' J (' + eKinMev.toFixed(2) + ' meV)');
         }
     </script>
 </body>

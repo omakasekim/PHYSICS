@@ -1,6 +1,6 @@
 # Paul Dirac: Relativistic Quantum Mechanics & Spinor Field Theory
 
-Interactive Dirac Equation Solver, 4x4 Clifford Algebra Engine, Dirac Sea Demonstrator, and Antimatter Suite
+Interactive Dirac Equation Reader, 4x4 Clifford Algebra Engine, Dirac Sea Demonstrator, and Antimatter Suite
 
 ## Theoretical Foundation
 
@@ -17,7 +17,7 @@ For this linear Hamiltonian to yield $E^2 = p^2 c^2 + m^2 c^4$, the coefficients
 $$\{\gamma^\mu, \gamma^\nu\} \equiv \gamma^\mu \gamma^\nu + \gamma^\nu \gamma^\mu = 2 \eta^{\mu\nu} I_4, \quad \eta = \text{diag}(+1, -1, -1, -1)$$
 
 The minimal matrix dimension that admits this algebra is $4 \times 4$. Consequently, the quantum state $\psi$ is a four-component complex bispinor. This four-component structure naturally yielded two profound discoveries:
-1. The electron intrinsically possesses spin-$\frac{1}{2}$ and an anomalous gyromagnetic factor $g = 2$.
+1. The electron intrinsically possesses spin-$\frac{1}{2}$ and the gyromagnetic factor $g = 2$ (the small measured deviation from 2 comes from quantum electrodynamics).
 2. The spectrum admits negative energy states $E = -\sqrt{p^2 c^2 + m^2 c^4}$, which Dirac interpreted as an all-pervading vacuum sea; missing states ("holes") in this sea behave as positively charged anti-electrons, predicting the existence of antimatter (the positron).
 
 ---
@@ -60,7 +60,7 @@ python3 -m dirac.cli serve --port 8080
 Open `http://localhost:8080` in any web browser to view the interactive Dirac Sea energy diagram and $4 \times 4$ Gamma matrix block-structure.
 
 ### Publication-Grade Document & PDF Export
-Export directly to publication PDF (via headless Chrome) or standalone HTML:
+Export directly to publication PDF (via headless Chrome or Chromium; HTML if neither is installed) or standalone HTML:
 ```bash
 # Export PDF
 python3 -m dirac.cli export --out dirac_relativistic_qm.pdf

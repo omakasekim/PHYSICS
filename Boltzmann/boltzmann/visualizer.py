@@ -27,7 +27,7 @@ class BoltzmannVisualizer:
         ]
 
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<!-- Axes -->',
             f'<line x1="{margin_left}" y1="{height - margin_bottom}" x2="{width - margin_right}" y2="{height - margin_bottom}" stroke="#94a3b8" stroke-width="1.5" />',
             f'<line x1="{margin_left}" y1="{height - margin_bottom}" x2="{margin_left}" y2="{margin_top}" stroke="#94a3b8" stroke-width="1.5" />',
@@ -78,7 +78,7 @@ class BoltzmannVisualizer:
         Renders the microscopic configuration spaces and the logarithmic growth of thermodynamic entropy.
         """
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<text x="{width / 2}" y="25" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">Boltzmann Entropy: Microscopic Multiplicity to Macroscopic State</text>',
             f'<g transform="translate(60, 45)">',
             f'  <rect x="0" y="0" width="240" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>',

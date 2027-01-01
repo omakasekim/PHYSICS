@@ -1,6 +1,6 @@
 # Max Planck: The Quantum of Action & Blackbody Radiation
 
-An interactive readable edition and numerical proof engine for Max Planck's December 1900 discovery of the quantum of action $h$, the resolution of the classical Ultraviolet Catastrophe, and the blackbody radiation law.
+An interactive readable edition and numerical engine for Max Planck's December 1900 discovery of the quantum of action $h$, the resolution of the classical Ultraviolet Catastrophe, and the blackbody radiation law.
 
 ## Overview
 
@@ -8,7 +8,7 @@ This repository provides an interactive digital book and computational engine de
 1. **The Ultraviolet Catastrophe Resolution**: Exact spectral radiance $B_\lambda(\lambda, T)$ contrasting the classical Rayleigh-Jeans divergence with Planck's quantum formulation.
 2. **Quanta of Action**: Discrete energy states $E = n h \nu$ of cavity resonators.
 3. **Wien's Displacement Law**: Accurate computation of peak wavelength $\lambda_{\max} \cdot T = b$.
-4. **Stefan-Boltzmann Exitance**: Numerical integration demonstrating convergence to $j^* = \sigma T^4$.
+4. **Stefan-Boltzmann Exitance**: Numerical integration that agrees with $j^* = \sigma T^4$ at any temperature.
 5. **Interactive Blackbody Spectrum Explorer**: Real-time evaluation of radiation parameters across thermal cavity temperatures.
 
 ## Installation
@@ -37,7 +37,7 @@ Open `http://localhost:8080` in your web browser.
 # Export standalone HTML
 python3 -m planck.cli export --out Planck_Blackbody_Radiation.html
 
-# Export publication-quality PDF via headless Chrome
+# Export PDF via headless Chrome or Chromium (HTML if neither is installed)
 python3 -m planck.cli export --out Planck_Blackbody_Radiation.pdf
 ```
 

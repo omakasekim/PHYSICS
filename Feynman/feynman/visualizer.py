@@ -24,7 +24,7 @@ class FeynmanVisualizer:
         x_b = 0.8
 
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<!-- Axes -->',
             f'<line x1="{margin_left}" y1="{height - margin_bottom}" x2="{width - margin_right}" y2="{height - margin_bottom}" stroke="#94a3b8" stroke-width="1.5" />',
             f'<line x1="{margin_left}" y1="{height - margin_bottom}" x2="{margin_left}" y2="{margin_top}" stroke="#94a3b8" stroke-width="1.5" />',
@@ -61,14 +61,14 @@ class FeynmanVisualizer:
         pb_y = (height - margin_bottom) - x_b * plot_h
 
         svg.append(f'<circle cx="{pa_x}" cy="{pa_y}" r="6" fill="#1e293b" />')
-        svg.append(f'<text x="{pa_x - 12}" y="{pa_y + 4}" fill="#1e293b" font-size="13" font-weight="700" text-anchor="end">Source A (x_a, t_a)</text>')
+        svg.append(f'<text x="{pa_x + 12}" y="{pa_y + 40}" fill="#1e293b" font-size="13" font-weight="700" text-anchor="start">Source A (x_a, t_a)</text>')
 
         svg.append(f'<circle cx="{pb_x}" cy="{pb_y}" r="6" fill="#1e293b" />')
-        svg.append(f'<text x="{pb_x + 12}" y="{pb_y + 4}" fill="#1e293b" font-size="13" font-weight="700" text-anchor="start">Detector B (x_b, t_b)</text>')
+        svg.append(f'<text x="{pb_x + 20}" y="{margin_top + 15}" fill="#1e293b" font-size="13" font-weight="700" text-anchor="end">Detector B (x_b, t_b)</text>')
 
         # Labels
-        svg.append(f'<text x="{width / 2}" y="{margin_top + 30}" fill="#2563eb" font-size="13" font-weight="700" text-anchor="middle">Classical Trajectory (Stationary Phase: δS = 0)</text>')
-        svg.append(f'<text x="{width / 2}" y="{margin_top + 50}" fill="#64748b" font-size="11" text-anchor="middle">Fluctuating Quantum Histories (Destructive Interference)</text>')
+        svg.append(f'<text x="{width / 2}" y="{margin_top - 19}" fill="#2563eb" font-size="13" font-weight="700" text-anchor="middle">Classical Trajectory (Stationary Phase: δS = 0)</text>')
+        svg.append(f'<text x="{width / 2}" y="{margin_top - 3}" fill="#64748b" font-size="11" text-anchor="middle">Fluctuating Quantum Histories (Destructive Interference)</text>')
 
         svg.append('</svg>')
         return "\n".join(svg)
@@ -79,8 +79,9 @@ class FeynmanVisualizer:
         and destructive cancellation for fluctuating paths.
         """
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<text x="{width / 2}" y="28" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">Quantum Phasor Summation: Constructive vs Destructive Interference</text>',
+            f'<defs><marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 8 4 L 0 8 z" fill="#2563eb"/></marker></defs>',
             f'<g transform="translate(40, 50)">',
             f'  <text x="120" y="25" fill="#2563eb" font-size="13" font-weight="700" text-anchor="middle">Stationary Phase Region (δS ≈ 0)</text>',
             f'  <text x="120" y="45" fill="#64748b" font-size="11" text-anchor="middle">Phasors align: Constructive reinforcement</text>',

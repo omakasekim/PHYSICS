@@ -1,5 +1,5 @@
 import math
-from typing import Tuple, List, Dict
+from typing import Dict, Union
 
 # Fundamental Physical Constants
 K_B = 1.380649e-23        # Boltzmann constant in J / K
@@ -16,13 +16,13 @@ class BoltzmannStatisticalEngine:
     """
 
     @staticmethod
-    def entropy(microstates: float) -> float:
+    def entropy(microstates: Union[int, float]) -> float:
         """
         Boltzmann's entropy equation carved on his gravestone in Vienna:
         S = k_B * ln(Omega)
         """
-        if microstates <= 0:
-            raise ValueError("Microstates Omega must be strictly positive.")
+        if not microstates >= 1:
+            raise ValueError("Microstates Omega is a count and must be at least 1.")
         return K_B * math.log(microstates)
 
     @staticmethod
@@ -71,6 +71,8 @@ class BoltzmannStatisticalEngine:
         Numerically integrates f(v) dv from 0 to v_max using trapezoidal rule.
         For large v_max, this converges to 1.0 (normalization).
         """
+        if v_max < 0 or steps < 1:
+            raise ValueError("v_max must not be negative and steps must be at least 1.")
         dv = v_max / steps
         total = 0.5 * (BoltzmannStatisticalEngine.maxwell_boltzmann_pdf(0.0, temperature_k, mass_kg) +
                        BoltzmannStatisticalEngine.maxwell_boltzmann_pdf(v_max, temperature_k, mass_kg))

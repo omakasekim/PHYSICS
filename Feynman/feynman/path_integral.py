@@ -1,6 +1,6 @@
 import math
 import cmath
-from typing import List, Tuple, Callable
+from typing import Callable, List
 
 # Fundamental Constants
 HBAR = 1.054571817e-34  # Reduced Planck constant in J*s
@@ -44,9 +44,9 @@ class PathIntegralEngine:
             if dt <= 0:
                 raise ValueError("Time coordinates must be strictly increasing.")
             v = (positions[j + 1] - positions[j]) / dt
-            t_mid = (positions[j + 1] + positions[j]) / 2.0
+            x_mid = (positions[j + 1] + positions[j]) / 2.0
             kinetic = 0.5 * mass * (v ** 2)
-            potential = potential_fn(t_mid)
+            potential = potential_fn(x_mid)
             total_action += (kinetic - potential) * dt
 
         return total_action
@@ -64,6 +64,8 @@ class PathIntegralEngine:
         x(t) = x_cl(t) + A * sin(n * pi * (t - t_0) / T)
         which preserves endpoints: x(0) = x_a and x(T) = x_b.
         """
+        if len(times) < 2 or times[-1] <= times[0]:
+            raise ValueError("Times must contain at least two increasing values.")
         t_0 = times[0]
         t_end = times[-1]
         t_total = t_end - t_0
@@ -97,6 +99,8 @@ class PathIntegralEngine:
         Exact Feynman propagator for a free particle in 1D:
         K(x_b, T; x_a, 0) = sqrt(m / (2 * pi * i * hbar * T)) * exp(i * m * (x_b - x_a)^2 / (2 * hbar * T))
         """
-        action = mass * ((x_b - x_a) ** 2) / (2.0 * t_total)
+        if mass <= 0 or hbar <= 0:
+            raise ValueError("Mass and hbar must be strictly positive.")
+        action = PathIntegralEngine.classical_action_free_particle(mass, x_a, x_b, t_total)
         prefactor = cmath.sqrt(mass / (2.0 * math.pi * 1j * hbar * t_total))
         return prefactor * cmath.exp(1j * action / hbar)

@@ -180,12 +180,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="control-group">
                     <label for="momentum-slider">Momentum $p$ (keV/c):</label>
                     <input type="range" id="momentum-slider" min="0" max="2000" step="10" value="300" oninput="updateDispersion()">
-                    <input type="number" id="momentum-num" min="0" max="2000" step="10" value="300" oninput="syncMomentum(this.value)">
+                    <input type="number" id="momentum-num" min="0" max="2000" step="10" value="300" oninput="syncMomentum(this)" onchange="this.value = limited(this); syncMomentum(this)">
                 </div>
                 <div class="result-panel" id="dispersion-output">
                     Electron Rest Mass $m_e c^2$: 510.998950 keV<br>
-                    Positive Branch Energy $E_+$: +592.536 keV<br>
-                    Negative Branch Energy $E_-$: -592.536 keV<br>
+                    Positive Branch Energy $E_+$: +592.554 keV<br>
+                    Negative Branch Energy $E_-$: -592.554 keV<br>
                     Mass Gap $\Delta E = 2 m_e c^2$: 1021.998 keV (Threshold for Pair Production)
                 </div>
             </div>
@@ -199,14 +199,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <script>
         const M_E_KEV = 510.998950;
+        // Value of a number field, kept within its limits
+        function limited(input) {
+            const value = parseFloat(input.value);
+            if (isNaN(value)) return parseFloat(input.defaultValue);
+            return Math.min(parseFloat(input.max), Math.max(parseFloat(input.min), value));
+        }
+        // Shows a result and typesets its formulas, once KaTeX has loaded
+        function show(id, text) {
+            const output = document.getElementById(id);
+            output.innerHTML = text;
+            if (window.renderMathInElement) {
+                window.renderMathInElement(output, { delimiters: [{ left: '$', right: '$', display: false }] });
+            }
+        }
+
         function updateDispersion() {
             const p = parseFloat(document.getElementById('momentum-slider').value);
             document.getElementById('momentum-num').value = p;
             calculate(p);
         }
-        function syncMomentum(val) {
-            const p = parseFloat(val);
-            if (!isNaN(p)) {
+        function syncMomentum(input) {
+            if (!isNaN(parseFloat(input.value))) {
+                const p = limited(input);
                 document.getElementById('momentum-slider').value = p;
                 calculate(p);
             }
@@ -214,11 +229,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         function calculate(p) {
             const energy = Math.sqrt(p * p + M_E_KEV * M_E_KEV);
             const gap = 2 * M_E_KEV;
-            document.getElementById('dispersion-output').innerHTML = 
+            show('dispersion-output',
                 'Electron Rest Mass $m_e c^2$: ' + M_E_KEV.toFixed(6) + ' keV<br>' +
                 'Positive Branch Energy $E_+$: +' + energy.toFixed(3) + ' keV<br>' +
                 'Negative Branch Energy $E_-$: -' + energy.toFixed(3) + ' keV<br>' +
-                'Mass Gap $\Delta E = 2 m_e c^2$: ' + gap.toFixed(3) + ' keV (Threshold for Pair Production)';
+                'Mass Gap $\\Delta E = 2 m_e c^2$: ' + gap.toFixed(3) + ' keV (Threshold for Pair Production)');
         }
     </script>
 </body>

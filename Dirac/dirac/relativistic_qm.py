@@ -1,5 +1,4 @@
 import math
-from dataclasses import dataclass
 from typing import List, Tuple
 
 # Physical constants
@@ -128,5 +127,5 @@ class RelativisticDiracEngine:
         E = +/- sqrt((p*c)^2 + (m*c^2)^2).
         Returns (E_plus, E_minus) in eV.
         """
-        energy_mag = math.sqrt(momentum_ev_c ** 2 + mass_ev_c2 ** 2)
+        energy_mag = math.hypot(momentum_ev_c, mass_ev_c2)
         return (energy_mag, -energy_mag)

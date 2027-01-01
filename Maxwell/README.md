@@ -59,10 +59,10 @@ Launch the local interactive reader:
 ```bash
 python3 -m maxwell.cli serve --port 8080
 ```
-Open `http://localhost:8080` in any web browser to view the interactive 3D electromagnetic wave diagram and displacement current simulator.
+Open `http://localhost:8080` in any web browser to read the book with its figures of the electromagnetic wave and the displacement current.
 
 ### Publication-Grade Document & PDF Export
-Export directly to PDF (via headless Chrome) or HTML:
+Export directly to PDF (via headless Chrome or Chromium; HTML if neither is installed) or HTML:
 ```bash
 # Export PDF
 python3 -m maxwell.cli export --out maxwell_electrodynamics.pdf
@@ -72,7 +72,7 @@ python3 -m maxwell.cli export --out maxwell_electrodynamics.html
 ```
 
 ### Computing Light Speed from Vacuum Constants
-Verify $c = 1 / \sqrt{\mu_0 \varepsilon_0}$ from first principles:
+Verify $c = 1 / \sqrt{\mu_0 \varepsilon_0}$ from the measured vacuum constants:
 ```bash
 python3 -m maxwell.cli wave-speed
 ```

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "boltzmann-statistical-mechanics"
-version = "1.0.0"
+version = "1.0.1"
 description = "Interactive readable edition of Ludwig Boltzmann's Statistical Mechanics and Kinetic Theory"
 readme = "README.md"
 requires-python = ">=3.9"

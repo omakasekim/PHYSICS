@@ -13,7 +13,7 @@ class MaxwellVisualizer:
         Renders an isometric 3D-projected vector field diagram of an electromagnetic plane wave.
         E-field (blue) oscillates vertically in the xz-plane.
         B-field (red) oscillates horizontally in the yz-plane.
-        Poynting vector S (green) points in the direction of wave propagation +z.
+        The Poynting vector S (green) points in the direction of wave propagation +z.
         """
         origin_x = 70.0
         origin_y = 190.0
@@ -23,8 +23,8 @@ class MaxwellVisualizer:
         svg = [
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" width="100%" height="{self.height}">',
             '<rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>',
-            '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Transverse Electromagnetic Wave Propagation (c = 1 / &radic;(&mu;&#8320; &epsilon;&#8320;))</text>',
-            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">Mutually perpendicular E (vertical blue) and B (transverse red) fields with Poynting flux S = (E &times; B)/&mu;&#8320;</text>',
+            '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Transverse Electromagnetic Wave Propagation (c = 1 / √(μ&#8320; ε&#8320;))</text>',
+            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">Mutually perpendicular E (vertical blue) and B (transverse red) fields with Poynting flux S = (E × B)/μ&#8320;</text>',
             # Propagation axis z
             f'<line x1="{origin_x}" y1="{origin_y}" x2="{origin_x + z_length}" y2="{origin_y}" stroke="#475569" stroke-width="2"/>',
             f'<polygon points="{origin_x + z_length + 10},{origin_y} {origin_x + z_length},{origin_y - 4} {origin_x + z_length},{origin_y + 4}" fill="#475569"/>',
@@ -64,6 +64,12 @@ class MaxwellVisualizer:
         svg.append(f'<polyline points="{" ".join(e_points)}" fill="none" stroke="#2563eb" stroke-width="2.5"/>')
         svg.append(f'<polyline points="{" ".join(b_points)}" fill="none" stroke="#dc2626" stroke-width="2.5"/>')
 
+        # Energy flux along +z
+        flux_y = origin_y + amp + 30
+        svg.append(f'<line x1="{origin_x + 150}" y1="{flux_y}" x2="{origin_x + 330}" y2="{flux_y}" stroke="#16a34a" stroke-width="4"/>')
+        svg.append(f'<polygon points="{origin_x + 344},{flux_y} {origin_x + 330},{flux_y - 7} {origin_x + 330},{flux_y + 7}" fill="#16a34a"/>')
+        svg.append(f'<text x="{origin_x + 352}" y="{flux_y + 5}" font-family="serif" font-weight="bold" font-size="14" fill="#15803d">S</text>')
+
         # Legend badges
         svg.append('<rect x="25" y="325" width="130" height="24" fill="#eff6ff" rx="4" stroke="#bfdbfe"/>')
         svg.append('<text x="35" y="341" font-family="sans-serif" font-weight="bold" font-size="12" fill="#1d4ed8">Electric Field E (V/m)</text>')
@@ -83,10 +89,10 @@ class MaxwellVisualizer:
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" width="100%" height="{self.height}">',
             '<rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>',
             '<text x="20" y="30" font-family="sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Maxwell\'s Displacement Current: Conduction &amp; Vacuum Continuity</text>',
-            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">I_C = I_D = &epsilon;&#8320; (d&Phi;_E / dt) guarantees Amp&egrave;re loop invariance</text>',
+            '<text x="20" y="50" font-family="sans-serif" font-size="12" fill="#64748b">I_C = I_D = ε&#8320; (dΦ_E / dt) guarantees Ampère loop invariance</text>',
             # Left wire
             '<line x1="80" y1="180" x2="230" y2="180" stroke="#0f172a" stroke-width="3"/>',
-            '<text x="130" y="160" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2563eb">I_conduction &rarr;</text>',
+            '<text x="130" y="160" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2563eb">I_conduction →</text>',
             # Left plate (+ charge)
             '<rect x="230" y="90" width="16" height="180" fill="#2563eb" rx="2"/>',
             '<text x="235" y="80" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2563eb">+Q</text>',
@@ -95,7 +101,7 @@ class MaxwellVisualizer:
             '<text x="405" y="80" font-family="sans-serif" font-weight="bold" font-size="13" fill="#dc2626">-Q</text>',
             # Right wire
             '<line x1="416" y1="180" x2="560" y2="180" stroke="#0f172a" stroke-width="3"/>',
-            '<text x="470" y="160" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2563eb">&rarr; I_conduction</text>',
+            '<text x="470" y="160" font-family="sans-serif" font-weight="bold" font-size="13" fill="#2563eb">→ I_conduction</text>',
         ]
 
         # Electric field lines between plates
@@ -104,7 +110,7 @@ class MaxwellVisualizer:
             svg.append(f'<polygon points="398,{y} 392,{y-3} 392,{y+3}" fill="#f59e0b"/>')
 
         svg.append('<rect x="260" y="280" width="130" height="26" fill="#fef3c7" rx="4" stroke="#fde68a"/>')
-        svg.append('<text x="270" y="297" font-family="sans-serif" font-weight="bold" font-size="12" fill="#b45309">I_D = &epsilon;&#8320; (d&Phi;_E / dt)</text>')
+        svg.append('<text x="270" y="297" font-family="sans-serif" font-weight="bold" font-size="12" fill="#b45309">I_D = ε&#8320; (dΦ_E / dt)</text>')
 
         svg.append('</svg>')
         return "\n".join(svg)

@@ -185,12 +185,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="control-group">
                     <label for="amp-slider">Deviation Amplitude $A$ (nm):</label>
                     <input type="range" id="amp-slider" min="-2.0" max="2.0" step="0.05" value="0.0" oninput="updateAction()">
-                    <input type="number" id="amp-num" min="-2.0" max="2.0" step="0.05" value="0.0" oninput="syncAmp(this.value)">
+                    <input type="number" id="amp-num" min="-2.0" max="2.0" step="0.05" value="0.0" oninput="syncAmp(this)" onchange="this.value = limited(this); syncAmp(this)">
                 </div>
                 <div class="result-panel" id="action-output">
-                    Classical Action $S_{\text{cl}}$: 4.5547e-25 J·s<br>
-                    Path Action $S[x(t)]$: 4.5547e-25 J·s<br>
-                    Excess Action $\Delta S = S - S_{\text{cl}}$: +0.0000e-25 J·s<br>
+                    Classical Action $S_{\text{cl}}$: 4.5547e-34 J·s<br>
+                    Path Action $S[x(t)]$: 4.5547e-34 J·s<br>
+                    Excess Action $\Delta S = S - S_{\text{cl}}$: +0.0000e+0 J·s<br>
                     Phase Deviation $\Delta S / \hbar$: 0.0000 rad (Stationary extremum)
                 </div>
             </div>
@@ -209,14 +209,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const DELTA_X = 1.0e-9;   // 1 nm
         const S_CL = 0.5 * M_E * Math.pow(DELTA_X / T_TOTAL, 2) * T_TOTAL;
 
+        // Value of a number field, kept within its limits
+        function limited(input) {
+            const value = parseFloat(input.value);
+            if (isNaN(value)) return parseFloat(input.defaultValue);
+            return Math.min(parseFloat(input.max), Math.max(parseFloat(input.min), value));
+        }
+        // Shows a result and typesets its formulas, once KaTeX has loaded
+        function show(id, text) {
+            const output = document.getElementById(id);
+            output.innerHTML = text;
+            if (window.renderMathInElement) {
+                window.renderMathInElement(output, { delimiters: [{ left: '$', right: '$', display: false }] });
+            }
+        }
+
         function updateAction() {
             const ampNm = parseFloat(document.getElementById('amp-slider').value);
             document.getElementById('amp-num').value = ampNm;
             calc(ampNm);
         }
-        function syncAmp(val) {
-            const amp = parseFloat(val);
-            if (!isNaN(amp)) {
+        function syncAmp(input) {
+            if (!isNaN(parseFloat(input.value))) {
+                const amp = limited(input);
                 document.getElementById('amp-slider').value = amp;
                 calc(amp);
             }
@@ -232,11 +247,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             const totalS = S_CL + deltaS;
             const phaseDev = deltaS / HBAR;
 
-            document.getElementById('action-output').innerHTML =
+            show('action-output',
                 'Classical Action $S_{\\text{cl}}$: ' + S_CL.toExponential(4) + ' J·s<br>' +
                 'Path Action $S[x(t)]$: ' + totalS.toExponential(4) + ' J·s<br>' +
                 'Excess Action $\\Delta S = S - S_{\\text{cl}}$: +' + deltaS.toExponential(4) + ' J·s<br>' +
-                'Phase Deviation $\\Delta S / \\hbar$: ' + phaseDev.toFixed(4) + ' rad' + (Math.abs(phaseDev) < 1e-4 ? ' (Stationary extremum)' : '');
+                'Phase Deviation $\\Delta S / \\hbar$: ' + phaseDev.toFixed(4) + ' rad' + (Math.abs(phaseDev) < 1e-4 ? ' (Stationary extremum)' : ''));
         }
     </script>
 </body>

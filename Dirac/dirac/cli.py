@@ -1,6 +1,10 @@
 import argparse
-import sys
+import os
+import shutil
+import subprocess
+import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Optional
 from .book import DiracBookGenerator
 from .relativistic_qm import E_REST_ELECTRON_EV, RelativisticDiracEngine, get_dirac_gamma_matrices
 
@@ -17,48 +21,53 @@ class BookHTTPHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-def _export_output(content: str, out_file: str, label: str = "book"):
-    import os
-    import shutil
-    import subprocess
-    import tempfile
+def _find_chrome() -> Optional[str]:
+    """Path of an installed Chrome or Chromium, or None."""
+    candidates = [
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+    ]
+    return next((path for path in candidates if path and os.path.exists(path)), None)
 
+def _print_pdf(chrome: str, content: str, out_file: str) -> bool:
+    """Print the HTML to a PDF with headless Chrome; False if Chrome could not do it."""
+    with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tmp:
+        tmp.write(content)
+    try:
+        subprocess.run(
+            [
+                chrome,
+                "--headless",
+                "--disable-gpu",
+                "--run-all-compositor-stages-before-draw",
+                f"--print-to-pdf={os.path.abspath(out_file)}",
+                tmp.name,
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120,
+        )
+        return os.path.exists(out_file)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    finally:
+        os.remove(tmp.name)
+
+def _export_output(content: str, out_file: str, label: str = "book"):
+    """Write the book as HTML, or as PDF when the file name ends in .pdf and Chrome is there."""
     if out_file.lower().endswith(".pdf"):
-        chrome_candidates = [
-            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-            "/Applications/Chromium.app/Contents/MacOS/Chromium",
-            shutil.which("google-chrome"),
-            shutil.which("chromium"),
-            shutil.which("chromium-browser"),
-        ]
-        chrome_bin = next((b for b in chrome_candidates if b and os.path.exists(b)), None)
-        if chrome_bin:
-            with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tmp:
-                tmp.write(content)
-                tmp_path = tmp.name
-            try:
-                cmd = [
-                    chrome_bin,
-                    "--headless",
-                    "--disable-gpu",
-                    "--run-all-compositor-stages-before-draw",
-                    f"--print-to-pdf={out_file}",
-                    tmp_path,
-                ]
-                subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                size = os.path.getsize(out_file)
-                print(f"[OK] Exported interactive {label} to PDF: {out_file} ({size:,} bytes)")
-                return
-            finally:
-                if os.path.exists(tmp_path):
-                    os.remove(tmp_path)
-        else:
-            print("[INFO] Headless Chrome not found for direct PDF rasterization; exporting HTML publication instead.")
-            out_file = out_file[:-4] + ".html"
+        chrome = _find_chrome()
+        if chrome and _print_pdf(chrome, content, out_file):
+            print(f"[OK] Exported interactive {label} to PDF: {out_file} ({os.path.getsize(out_file):,} bytes)")
+            return
+        reason = "Chrome could not print the PDF" if chrome else "Chrome or Chromium not found"
+        out_file = out_file[:-4] + ".html"
+        print(f"[INFO] {reason}; exporting HTML instead.")
 
     with open(out_file, "w", encoding="utf-8") as f:
         f.write(content)
-    print(f"[OK] Exported interactive {label} to {out_file} ({len(content):,} bytes)")
+    print(f"[OK] Exported interactive {label} to {out_file} ({os.path.getsize(out_file):,} bytes)")
 
 def cmd_serve(args):
     server = HTTPServer(("127.0.0.1", args.port), BookHTTPHandler)
@@ -95,7 +104,7 @@ def cmd_dispersion(args):
     print(f"=== Dirac Relativistic Dispersion for Electron (Rest Energy: {E_REST_ELECTRON_EV/1000:.2f} keV) ===")
     print(f"Momentum p*c:               {p/1000:.2f} keV")
     print(f"Positive Energy E+ (e-):    +{ep/1000:.2f} keV")
-    print(f"Negative Energy E- (e+):    {em/1000:.2f} keV")
+    print(f"Negative Energy E- (sea):   {em/1000:.2f} keV")
     print(f"Total Mass Gap 2*m*c^2:     {(2 * E_REST_ELECTRON_EV)/1000:.2f} keV")
 
 def main():
@@ -110,7 +119,7 @@ def main():
     p_serve.set_defaults(func=cmd_serve)
 
     p_exp = subparsers.add_parser("export", help="Export readable HTML or publication PDF")
-    p_exp.add_argument("--out", dest="output", default="dirac_relativistic_qm.html", help="Target output file (.html or .pdf)")
+    p_exp.add_argument("-o", "--output", "--out", default="dirac_relativistic_qm.html", help="Target output file (.html or .pdf)")
     p_exp.set_defaults(func=cmd_export)
 
     p_clifford = subparsers.add_parser("clifford", help="Verify all 16 Clifford anticommutator relations")
@@ -121,7 +130,10 @@ def main():
     p_disp.set_defaults(func=cmd_dispersion)
 
     args = parser.parse_args()
-    args.func(args)
+    try:
+        args.func(args)
+    except (OSError, OverflowError, ValueError) as error:
+        parser.exit(1, f"{parser.prog}: error: {error}\n")
 
 if __name__ == "__main__":
     main()

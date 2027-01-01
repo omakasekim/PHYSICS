@@ -1,13 +1,13 @@
 # Ludwig Boltzmann: Statistical Mechanics and Entropy
 
-An interactive readable edition and numerical proof engine for Ludwig Boltzmann's 1877 foundation of statistical mechanics, the entropy equation $S = k_B \ln \Omega$, and the Maxwell-Boltzmann molecular velocity distribution.
+An interactive readable edition and numerical engine for Ludwig Boltzmann's 1877 foundation of statistical mechanics, the entropy equation $S = k_B \ln \Omega$, and the Maxwell-Boltzmann molecular velocity distribution.
 
 ## Overview
 
 This repository provides an interactive digital book and computational engine demonstrating:
 1. **The Statistical Nature of Entropy**: Ludwig Boltzmann's fundamental relation between microscopic multiplicity $\Omega$ and macroscopic thermodynamic entropy $S = k_B \ln \Omega$.
-2. **Maxwell-Boltzmann Speed Distribution**: Exact probability density function $f(v)$ derived by entropy maximization under energy and particle constraints.
-3. **Characteristic Statistical Speeds**: Mathematical proof and calculation of the speed hierarchy $v_p < \langle v \rangle < v_{\text{rms}}$.
+2. **Maxwell-Boltzmann Speed Distribution**: The probability density function $f(v)$, with its normalization and mean energy checked numerically.
+3. **Characteristic Statistical Speeds**: Calculation of the speed hierarchy $v_p < \langle v \rangle < v_{\text{rms}}$.
 4. **Energy Equipartition**: Verification of translational kinetic energy $\langle E_k \rangle = \frac{3}{2} k_B T$.
 5. **Interactive Thermal Velocity Explorer**: Real-time evaluation of speed distributions and thermal energies across molecular gas species and temperatures.
 
@@ -37,7 +37,7 @@ Open `http://localhost:8080` in your web browser.
 # Export standalone HTML
 python3 -m boltzmann.cli export --out Boltzmann_Statistical_Mechanics.html
 
-# Export publication-quality PDF via headless Chrome
+# Export PDF via headless Chrome or Chromium (HTML if neither is installed)
 python3 -m boltzmann.cli export --out Boltzmann_Statistical_Mechanics.pdf
 ```
 

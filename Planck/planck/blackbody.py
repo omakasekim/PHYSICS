@@ -1,7 +1,7 @@
 import math
-from typing import Dict, Tuple
+from typing import Optional
 
-# Fundamental Physical Constants (CODATA 2018 / SI Exact)
+# h, c and k_B are exact in the SI; Wien's constant is CODATA 2018
 H_PLANCK = 6.62607015e-34       # Planck constant in J * s
 C_LIGHT = 299792458.0           # Speed of light in vacuum in m / s
 K_BOLTZMANN = 1.380649e-23      # Boltzmann constant in J / K
@@ -75,20 +75,30 @@ class PlanckBlackbodyEngine:
     @staticmethod
     def integrate_planck_radiance(
         temperature_k: float,
-        lambda_min: float = 1.0e-9,
-        lambda_max: float = 5.0e-5,
+        lambda_min: Optional[float] = None,
+        lambda_max: Optional[float] = None,
         steps: int = 5000
     ) -> float:
         """
-        Numerically integrates B_lambda d_lambda from lambda_min to lambda_max.
-        Should converge to (sigma / pi) * T^4.
+        Numerically integrates B_lambda d_lambda from lambda_min to lambda_max with the
+        trapezoidal rule in log(lambda). Without limits, it covers the spectrum at any
+        temperature and converges to (sigma / pi) * T^4.
         """
-        d_lambda = (lambda_max - lambda_min) / steps
-        total = 0.5 * (PlanckBlackbodyEngine.planck_spectral_radiance(lambda_min, temperature_k) +
-                       PlanckBlackbodyEngine.planck_spectral_radiance(lambda_max, temperature_k))
+        if temperature_k <= 0:
+            raise ValueError("Temperature must be strictly positive.")
+        # Radiation outside x = h c / (lambda k_B T) from 0.005 to 60 is below 1e-8 of the total
+        thermal = (H_PLANCK * C_LIGHT) / (K_BOLTZMANN * temperature_k)
+        lambda_min = thermal / 60.0 if lambda_min is None else lambda_min
+        lambda_max = thermal / 0.005 if lambda_max is None else lambda_max
+        if not 0 < lambda_min < lambda_max or steps < 1:
+            raise ValueError("The limits need 0 < lambda_min < lambda_max, and steps must be at least 1.")
+
+        d_log = math.log(lambda_max / lambda_min) / steps
+        total = 0.5 * (lambda_min * PlanckBlackbodyEngine.planck_spectral_radiance(lambda_min, temperature_k) +
+                       lambda_max * PlanckBlackbodyEngine.planck_spectral_radiance(lambda_max, temperature_k))
 
         for i in range(1, steps):
-            lam = lambda_min + i * d_lambda
-            total += PlanckBlackbodyEngine.planck_spectral_radiance(lam, temperature_k)
+            lam = lambda_min * math.exp(i * d_log)
+            total += lam * PlanckBlackbodyEngine.planck_spectral_radiance(lam, temperature_k)
 
-        return total * d_lambda
+        return total * d_log

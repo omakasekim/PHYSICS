@@ -1,8 +1,9 @@
 import math
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
-# Exact SI physical constants (2019 redefinition)
+# c is exact by definition. Since the 2019 redefinition of the SI, the vacuum permittivity and
+# permeability are measured values (CODATA 2018, relative uncertainty 1.5e-10).
 EPSILON_0 = 8.8541878128e-12      # Vacuum permittivity [F/m]
 MU_0 = 1.25663706212e-6           # Vacuum permeability [N/A^2]
 C_EXACT = 299792458.0             # Exact speed of light in vacuum [m/s]
@@ -76,6 +77,8 @@ class ElectrodynamicsEngine:
         Samples a transverse harmonic EM plane wave traveling in the +z direction.
         Returns tuples of (z, E_x, B_y, S_z).
         """
+        if wavelength <= 0 or num_points < 1:
+            raise ValueError("The wavelength must be positive and num_points at least 1.")
         c = C_EXACT
         k = 2.0 * math.pi / wavelength
         omega = c * k

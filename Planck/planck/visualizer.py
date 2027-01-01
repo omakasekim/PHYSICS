@@ -22,7 +22,7 @@ class PlanckVisualizer:
         peak_5500 = PlanckBlackbodyEngine.planck_spectral_radiance(527e-9, 5500.0)
 
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<!-- Visible Spectrum Band (380 nm - 750 nm) -->',
             f'<defs>',
             f'  <linearGradient id="vis-spectrum" x1="0%" y1="0%" x2="100%" y2="0%">',
@@ -40,7 +40,7 @@ class PlanckVisualizer:
         vis_x2 = margin_left + (750.0 / lambda_max_nm) * plot_w
         vis_w = vis_x2 - vis_x1
         svg.append(f'<rect x="{vis_x1:.1f}" y="{margin_top}" width="{vis_w:.1f}" height="{plot_h}" fill="url(#vis-spectrum)" />')
-        svg.append(f'<text x="{(vis_x1 + vis_x2) / 2:.1f}" y="{margin_top + 16}" fill="#64748b" font-size="11" font-weight="600" text-anchor="middle">Visible Light</text>')
+        svg.append(f'<text x="{(vis_x1 + vis_x2) / 2:.1f}" y="{margin_top - 7}" fill="#64748b" font-size="11" font-weight="600" text-anchor="middle">Visible Light</text>')
 
         # Axes
         svg.append(f'<line x1="{margin_left}" y1="{height - margin_bottom}" x2="{width - margin_right}" y2="{height - margin_bottom}" stroke="#94a3b8" stroke-width="1.5" />')
@@ -89,6 +89,7 @@ class PlanckVisualizer:
         # Legend
         leg_x = width - margin_right - 230
         leg_y = margin_top + 15
+        svg.append(f'<rect x="{leg_x - 8}" y="{leg_y - 14}" width="230" height="{20 * len(curves) + 28}" fill="#ffffff" rx="4" stroke="#e2e8f0"/>')
         for idx, (temp, color, label) in enumerate(curves):
             ly = leg_y + idx * 20
             svg.append(f'<line x1="{leg_x}" y1="{ly}" x2="{leg_x + 22}" y2="{ly}" stroke="{color}" stroke-width="2.5" />')
@@ -107,7 +108,7 @@ class PlanckVisualizer:
         Renders the discrete energy ladder E_n = n * h * nu introduced by Planck in 1900.
         """
         svg = [
-            f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
+            f'<svg viewBox="0 0 {width} {height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff; border-radius:6px; font-family:-apple-system, sans-serif;">',
             f'<text x="{width / 2}" y="25" fill="#0f172a" font-size="15" font-weight="700" text-anchor="middle">Max Planck: Discrete Quanta of Action E = n · h · ν</text>',
             f'<g transform="translate(60, 45)">',
             f'  <rect x="0" y="0" width="250" height="135" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>',
